@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>surprise</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  font-family:"Comic Sans MS","Trebuchet MS",cursive;
+  background:url("https://i.postimg.cc/bNbQZ50M/bgg.jpg") center/cover no-repeat fixed;
+}
+.page{
+  position:absolute;inset:0;padding:24px;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:scale(.96);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.page.active{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1)}
+.paper::before,.message-card::before{
+  content:"✦  ♡  ✦";
+  position:absolute;
+  top:18px;
+  left:24px;
+  right:24px;
+  color:rgba(170,115,145,.45);
+  font-size:18px;
+  letter-spacing:18px;
+}
+.paper::after,.message-card::after{
+  content:"♡";
+  position:absolute;
+  right:25px;
+  bottom:18px;
+  color:rgba(170,115,145,.35);
+  font-size:28px;
+}
+.paper{
+  width:min(650px,90vw);min-height:420px;padding:85px 70px 70px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;
+  background:rgba(255,248,252,.88);
+  border:3px solid rgba(255,255,255,.9);
+  border-radius:32px;
+  box-shadow:0 18px 40px rgba(100,70,90,.22), inset 0 0 35px rgba(255,210,230,.25);
+  position:relative;
+  overflow:hidden;
+}
+h1,h2{color:#6d5262;margin:0 0 24px}
+h1{font-size:clamp(28px,5vw,50px)}
+h2{font-size:clamp(25px,4.5vw,40px)}
+p{color:#745c69;font-size:19px;line-height:1.55}
+button{
+  border:0;cursor:pointer;padding:13px 28px;margin:7px;
+  border-radius:18px;background:rgba(255,255,255,.86);color:#6d5262;
+  font:700 18px "Comic Sans MS","Trebuchet MS",cursive;
+  box-shadow:0 5px 12px rgba(0,0,0,.12);
+  transition:transform .18s,box-shadow .18s;
+}
+button:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 8px 15px rgba(0,0,0,.16)}
+button:active{transform:scale(.93)}
+.yes{background:#ffd6e5}.no{background:#eee}.continue{background:#ffe5a8}
+.sticker{position:fixed;font-size:35px;animation:float 3s ease-in-out infinite;pointer-events:none}
+.s1{top:12%;left:10%}.s2{top:18%;right:11%;animation-delay:.5s}
+.s3{bottom:13%;left:13%;animation-delay:1s}.s4{bottom:16%;right:12%;animation-delay:1.5s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+
+#page4{flex-direction:column;overflow-y:auto}
+.envelope-title{color:#6d5262;font-size:clamp(28px,5vw,45px);margin:10px 0 18px;text-align:center;text-shadow:0 2px 5px #fff}
+.envelope-area{
+  width:min(900px,95vw);display:grid;grid-template-columns:repeat(3,1fr);
+  gap:18px;justify-items:center;align-items:center;
+}
+.envelope-box{display:flex;flex-direction:column;align-items:center}
+.envelope{
+  width:180px;max-width:26vw;cursor:pointer;
+  filter:drop-shadow(0 8px 8px rgba(0,0,0,.16));
+  transition:transform .25s,filter .25s;
+}
+.envelope:hover{transform:translateY(-8px) rotate(2deg);filter:drop-shadow(0 13px 12px rgba(0,0,0,.2))}
+.envelope-label{margin-top:5px;color:#634d5a;font-size:18px;font-weight:bold}
+
+.message-overlay{
+  position:fixed;inset:0;background:rgba(70,55,65,.48);
+  backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;z-index:50;
+  transition:opacity .3s,visibility .3s;
+}
+.message-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
+.message-card{
+  width:min(560px,88vw);min-height:360px;padding:85px 75px 70px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  background:rgba(255,248,252,.96);
+  border:3px solid rgba(255,255,255,.9);
+  border-radius:32px;
+  box-shadow:0 18px 45px rgba(80,55,70,.28), inset 0 0 35px rgba(255,210,230,.28);
+  position:relative;
+  overflow:hidden;
+  animation:pop .4s ease;
+}
+.message-card h2{margin:0 0 18px;font-size:clamp(25px,5vw,38px)}
+.message-card p{margin:0 0 22px;font-size:clamp(16px,3vw,20px);white-space:pre-line}
+@keyframes pop{from{transform:scale(.7) rotate(-3deg)}to{transform:scale(1) rotate(0)}}
+
+#gamePage{z-index:20}
+.game-card{
+  width:min(600px,94vw);padding:32px 20px;text-align:center;
+  background:rgba(255,255,255,.58);border-radius:30px;
+  backdrop-filter:blur(5px);box-shadow:0 15px 35px rgba(0,0,0,.15);
+}
+.game-board{
+  width:300px;height:300px;max-width:80vw;max-height:80vw;margin:20px auto;
+  display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;overflow:hidden;
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+.cell{
+  margin:0;padding:0;border-radius:0;border:2px solid rgba(109,82,98,.25);
+  background:rgba(255,255,255,.65);font-size:55px;color:#6d5262;box-shadow:none;
+}
+.cell:hover{transform:none;background:rgba(255,255,255,.9)}
+.game-status{min-height:32px;color:#6d5262;font-size:20px;font-weight:bold}
+
+.result{
+  position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:rgba(255,255,255,.35);backdrop-filter:blur(5px);
+  opacity:0;visibility:hidden;pointer-events:none;z-index:100;transition:opacity .35s,visibility .35s;
+}
+.result.show{opacity:1;visibility:visible;pointer-events:auto}
+.result-emoji{font-size:80px;animation:bounce .8s infinite alternate}
+.result-text{font-size:clamp(30px,6vw,55px);color:#6d5262;text-align:center;margin:15px}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.confetti{position:fixed;top:-20px;width:10px;height:10px;z-index:101;pointer-events:none;animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media(max-width:650px){
+  .paper{min-height:350px;padding:70px 38px 60px}
+  .envelope-area{grid-template-columns:repeat(2,1fr);gap:12px}
+  .envelope{width:145px;max-width:40vw}
+  .envelope-label{font-size:16px}
+  .sticker{font-size:25px}
+  .message-card{padding:75px 45px 60px}
+}
+</style>
+</head>
+<body>
+
+<div class="sticker s1">♡</div><div class="sticker s2">✦</div>
+<div class="sticker s3">♡</div><div class="sticker s4">✧</div>
+
+<section class="page active" id="page1">
+  <div class="paper">
+    <h1>I made something for you...</h1>
+    <button onclick="nextPage(2)">what?</button>
+  </div>
+</section>
+
+<section class="page" id="page2">
+  <div class="paper">
+    <h2>wanna see it?</h2>
+    <div>
+      <button class="yes" onclick="nextPage(3)">YES ♡</button>
+      <button class="no" onclick="showPlease()">NO</button>
+    </div>
+    <div id="pleaseArea"></div>
+  </div>
+</section>
+
+<section class="page" id="page3">
+  <div class="paper">
+    <h2>ARE YOU READY TO SEE<br>THE SURPRISE!!!!</h2>
+    <button class="yes" onclick="nextPage(4)">YESS!!</button>
+  </div>
+</section>
+
+<section class="page" id="page4">
+  <div class="envelope-title">pick one... ♡</div>
+  <div class="envelope-area">
+    <div class="envelope-box"><img class="envelope" src="https://i.postimg.cc/BQMJBSCR/envilope.gif" onclick="openMessage('happy')"><div class="envelope-label">happy?</div></div>
+    <div class="envelope-box"><img class="envelope" src="https://i.postimg.cc/BQMJBSCR/envilope.gif" onclick="openMessage('sad')"><div class="envelope-label">sad?</div></div>
+    <div class="envelope-box"><img class="envelope" src="https://i.postimg.cc/BQMJBSCR/envilope.gif" onclick="openMessage('miss')"><div class="envelope-label">miss me?</div></div>
+    <div class="envelope-box"><img class="envelope" src="https://i.postimg.cc/BQMJBSCR/envilope.gif" onclick="openMessage('hug')"><div class="envelope-label">need a hug?</div></div>
+    <div class="envelope-box"><img class="envelope" src="https://i.postimg.cc/BQMJBSCR/envilope.gif" onclick="openGame()"><div class="envelope-label">bored?</div></div>
+  </div>
+</section>
+
+<div class="message-overlay" id="messageOverlay">
+  <div class="message-card">
+    <h2 id="messageTitle"></h2>
+    <p id="messageText"></p>
+    <button onclick="closeMessage()">okay ♡</button>
+  </div>
+</div>
+
+<section class="page" id="gamePage">
+  <div class="game-card">
+    <h2>Tic-Tac-Toe ♡</h2>
+    <p>You = X &nbsp;&nbsp; Bot = O</p>
+    <div class="game-status" id="gameStatus">Your turn, Andy! ♡</div>
+    <div class="game-board" id="gameBoard">
+      <button class="cell" onclick="playerMove(0)"></button><button class="cell" onclick="playerMove(1)"></button><button class="cell" onclick="playerMove(2)"></button>
+      <button class="cell" onclick="playerMove(3)"></button><button class="cell" onclick="playerMove(4)"></button><button class="cell" onclick="playerMove(5)"></button>
+      <button class="cell" onclick="playerMove(6)"></button><button class="cell" onclick="playerMove(7)"></button><button class="cell" onclick="playerMove(8)"></button>
+    </div>
+    <button onclick="closeGame()">back to envelopes</button>
+  </div>
+</section>
+
+<div class="result" id="result">
+  <div class="result-emoji" id="resultEmoji"></div>
+  <div class="result-text" id="resultText"></div>
+  <button onclick="hideResult()">okay ♡</button>
+</div>
+
+<script>
+let audioContext;
+function clickSound(){
+  try{
+    if(!audioContext) audioContext=new(window.AudioContext||window.webkitAudioContext)();
+    const o=audioContext.createOscillator(),g=audioContext.createGain();
+    o.type="sine";o.frequency.setValueAtTime(650,audioContext.currentTime);
+    o.frequency.exponentialRampToValueAtTime(400,audioContext.currentTime+.08);
+    g.gain.setValueAtTime(.12,audioContext.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.08);
+    o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.08);
+  }catch(e){}
+}
+document.addEventListener("click",e=>{
+  if(e.target.tagName==="BUTTON"||e.target.classList.contains("envelope")) clickSound();
+});
+
+function nextPage(n){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page"+n).classList.add("active");
+}
+function showPlease(){
+  document.getElementById("pleaseArea").innerHTML=
+    `<p style="margin-top:18px">please see it :(</p><button class="continue" onclick="nextPage(3)">okayyy</button>`;
+}
+
+const messages={
+  happy:{
+    title:"You're happy!! ♡",
+    text:"Then I'm happy too!!\n\nKeep that smile around for as long as you can. You deserve lots and lots of happy moments. ♡"
+  },
+  sad:{
+    title:"Hey, Andy... ♡",
+    text:"Whatever made today a little harder, take a breath and be kind to yourself.\n\nBad moments don't last forever."
+  },
+  miss:{
+    title:"Miss me? ♡",
+    text:"Awww, Andy. You found this envelope. ♡\n\nI hope this little surprise makes you smile."
+  },
+  hug:{
+    title:"Virtual hug incoming!!",
+    text:"╰(*´︶`*)╯♡  HUG  ♡  (*´︶`*)╯\n\nThere. One digital hug, delivered directly to your screen."
+  }
+};
+function openMessage(type){
+  const m=messages[type];
+  document.getElementById("messageTitle").textContent=m.title;
+  document.getElementById("messageText").textContent=m.text;
+  document.getElementById("messageOverlay").classList.add("show");
+}
+function closeMessage(){document.getElementById("messageOverlay").classList.remove("show")}
+
+let board=["","","","","","","","",""],gameOver=false;
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function openGame(){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("gamePage").classList.add("active");
+  resetGame();
+}
+function closeGame(){
+  document.getElementById("gamePage").classList.remove("active");
+  document.getElementById("page4").classList.add("active");
+}
+function resetGame(){
+  board=["","","","","","","","",""];gameOver=false;
+  document.querySelectorAll(".cell").forEach(c=>c.textContent="");
+  document.getElementById("gameStatus").textContent="Your turn, Andy! ♡";
+}
+function playerMove(i){
+  if(gameOver||board[i]!=="")return;
+  board[i]="X";updateBoard();
+  if(checkGame("X")){winGame();return}
+  if(board.every(Boolean)){drawGame();return}
+  document.getElementById("gameStatus").textContent="hmmm... my turn >:3";
+  setTimeout(botMove,420);
+}
+function botMove(){
+  if(gameOver)return;
+  const available=board.map((v,i)=>v===""?i:-1).filter(i=>i!==-1);
+  if(!available.length)return;
+
+  let move=-1;
+
+  /* The bot is deliberately imperfect so Andy can win. */
+  if(Math.random()<0.25) move=findWinningMove("O");
+  if(move===-1 && Math.random()<0.20) move=findWinningMove("X");
+  if(move===-1 && board[4]==="" && Math.random()<0.35) move=4;
+  if(move===-1) move=available[Math.floor(Math.random()*available.length)];
+
+  board[move]="O";updateBoard();
+  if(checkGame("O")){loseGame();return}
+  if(board.every(Boolean)){drawGame();return}
+  document.getElementById("gameStatus").textContent="Your turn, Andy! ♡";
+}
+function findWinningMove(player){
+  for(let i=0;i<9;i++){
+    if(board[i]!=="")continue;
+    board[i]=player;
+    const win=checkGame(player);
+    board[i]="";
+    if(win)return i;
+  }
+  return -1;
+}
+function checkGame(player){return wins.some(c=>c.every(i=>board[i]===player))}
+function updateBoard(){document.querySelectorAll(".cell").forEach((c,i)=>c.textContent=board[i])}
+function winGame(){gameOver=true;showResult("🏆","I'm proud of you, Andy!");makeConfetti()}
+function loseGame(){gameOver=true;showResult("🥺","KEEP TRYING!! :33")}
+function drawGame(){gameOver=true;showResult("🤝","A DRAW!!")}
+function showResult(e,t){
+  document.getElementById("resultEmoji").textContent=e;
+  document.getElementById("resultText").textContent=t;
+  document.getElementById("result").classList.add("show");
+}
+function hideResult(){document.getElementById("result").classList.remove("show");resetGame()}
+
+function makeConfetti(){
+  for(let i=0;i<45;i++){
+    const p=document.createElement("div");p.className="confetti";
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDelay=Math.random()*.8+"s";
+    p.style.width=(6+Math.random()*8)+"px";
+    p.style.height=(6+Math.random()*8)+"px";
+    p.style.background=["#ffd6e5","#ffe5a8","#d9f3ff","#e4d7ff","#d9ffd9"][Math.floor(Math.random()*5)];
+    document.body.appendChild(p);setTimeout(()=>p.remove(),3500);
+  }
+}
+</script>
+</body>
+</html>
